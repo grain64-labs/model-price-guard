@@ -150,3 +150,15 @@ test("an unreadable data URL is a warning, never a failed build", () => {
   assert.match(r.stdout, /::warning::model-price-guard could not read/);
   assert.equal(r.outputs.pinned, "0");
 });
+
+test("sample repo against the 2026-11-30 data: sonnet-4.5, gpt-4o and gpt-4o-mini show their shutdown dates and are counted as expiring", () => {
+  const r = run("repo-sample", { GUARD_DATA_URL: "file://" + path.join(root, "fixtures/guard-data-2026-11-30.json") });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.outputs.retired, "3");
+  assert.match(r.summary, / 3 retired or expiring /);
+  for (const [id, date] of [["anthropic/claude-sonnet-4.5", "2026-11-30"], ["openai/gpt-4o", "2027-01-14"], ["openai/gpt-4o-mini", "2027-01-14"]]) {
+    const row = r.summary.split("\n").find((l) => l.includes("`" + id + "`"));
+    assert.ok(row.includes("**expires " + date + "**"), id + ": " + row);
+  }
+  assert.equal(r.stdout.split("\n").filter((l) => l.startsWith("::warning file=")).length, 3);
+});

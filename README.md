@@ -31,20 +31,22 @@ Outputs: `pinned`, `retired`, `unlisted`, `beaten` (counts).
 
 ## What it prints
 
-Real output of the Action on `action/fixtures/repo-sample` (six pinned ids, price list of 2026-11-22):
+Real output of the Action on `action/fixtures/repo-sample` (six pinned ids, price list of 2026-11-22, shutdown dates as announced by the vendors):
 
-> 6 pinned model ids in 4 scanned files · price list of 2026-11-22 · 0 retired or expiring · 0 not on the price list · 2 beaten on cost by a model that passed a public verdict
+> 6 pinned model ids in 4 scanned files · price list of 2026-11-22 · 3 retired or expiring · 0 not on the price list · 2 beaten on cost by a model that passed a public verdict
 >
 > | Model | Found at | Status | List price | Against the public verdicts |
 > |---|---|---|---|---|
-> | `anthropic/claude-sonnet-4.5` | `src/summarise.ts:1` | listed | $3 / $15 per Mtok in/out | not in a published verdict |
+> | `anthropic/claude-sonnet-4.5` | `src/summarise.ts:1` | **expires 2026-11-30** | $3 / $15 per Mtok in/out | not in a published verdict |
 > | `google/gemini-2.5-flash` | `config/app.yaml:3` | listed | $0.3 / $2.5 per Mtok in/out | not in a published verdict |
-> | `openai/gpt-4o` | `config/app.yaml:5` | listed | $2.5 / $10 per Mtok in/out | not in a published verdict |
-> | `openai/gpt-4o-mini` | `src/summarise.ts:2` | listed | $0.15 / $0.6 per Mtok in/out | not in a published verdict |
+> | `openai/gpt-4o` | `config/app.yaml:5` | **expires 2027-01-14** | $2.5 / $10 per Mtok in/out | not in a published verdict |
+> | `openai/gpt-4o-mini` | `src/summarise.ts:2` | **expires 2027-01-14** | $0.15 / $0.6 per Mtok in/out | not in a published verdict |
 > | `openai/gpt-6.1-sol` | `src/classify.py:5` | listed | $2 / $10 per Mtok in/out | passed Product-review sentiment at $0.000319 per success; **mistralai/mistral-small-2603** passed at $0.000019 (94% less) |
 > | `openai/gpt-6.1-terra` | `.env.example:2` | listed | $1 / $5 per Mtok in/out | passed Product-review sentiment at $0.000165 per success; **mistralai/mistral-small-2603** passed at $0.000019 (88% less) |
 
 (Each verdict mention links to its page in the real summary; the "not in a published verdict" cell points to the table below it.)
+
+Every announced shutdown date on the list is shown next to the id (Claude Sonnet 4.5 2026-11-30, OpenAI gpt-5 and o3 families 2026-12-11, gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini 2027-01-14, Claude Opus 4.5 2027-01-22 and more), and `fail-on-retired: true` fails the job on any of them.
 
 Reproduce it with no network: `node --test action/test/guard.test.mjs` (Node 20 or later) writes the `.env.example` fixture and runs the Action's script against the fixture repos in `action/fixtures` and a saved copy of the public JSON.
 
